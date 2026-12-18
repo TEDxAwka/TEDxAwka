@@ -5,31 +5,18 @@ export type ListEditorFilter = "ALL" | "PUBLISHED" | "DRAFT";
 export type ListEditorShellProps = {
   title: string;
   description?: string;
-  filters?: readonly ListEditorFilter[];
+  filters?: ReactNode;
   table: ReactNode;
   editor: ReactNode;
 };
 
-/** Shared admin list/editor composition. Apply frame-specific styling after the Figma frame is supplied. */
-export function ListEditorShell({ title, description, filters = ["ALL", "PUBLISHED", "DRAFT"], table, editor }: ListEditorShellProps) {
+/** Shared list, filters, table, and side editor composition for admin content screens. */
+export function ListEditorShell({ title, description, filters, table, editor }: ListEditorShellProps) {
   return (
-    <main aria-labelledby="list-editor-title">
-      <header>
-        <h1 id="list-editor-title">{title}</h1>
-        {description ? <p>{description}</p> : null}
-      </header>
-      <nav aria-label={`${title} status filters`}>
-        {filters.map((filter) => <button key={filter} type="button">{filter}</button>)}
-      </nav>
+    <section className="admin-list-editor-shell" aria-label={`${title} management`}>
+      <nav aria-label={`${title} status filters`}>{filters}</nav>
       <section aria-label={`${title} records`}>{table}</section>
-      <aside aria-label={`${title} editor`}>
-        {editor}
-        <div>
-          <button type="button">Save draft</button>
-          <button type="button">Preview</button>
-          <button type="button">Publish</button>
-        </div>
-      </aside>
-    </main>
+      <aside aria-label={`${title} editor`}>{editor}</aside>
+    </section>
   );
 }

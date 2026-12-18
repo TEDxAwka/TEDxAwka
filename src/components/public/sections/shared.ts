@@ -19,7 +19,8 @@ export function formatTime(value: string): string {
   return new Date(value).toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
 }
 
-export function safeExternalUrl(value: string): string | null {
+export function safeExternalUrl(value?: string | null): string | null {
+  if (!value) return null;
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;

@@ -21,8 +21,6 @@ const envSchema = z.object({
   STORAGE_ACCESS_KEY_ID: z.string().default(""),
   STORAGE_SECRET_ACCESS_KEY: z.string().default(""),
   STORAGE_ENDPOINT: z.string().url().or(z.literal("")).default(""),
-  SEED_ADMIN_EMAIL: z.email().optional(),
-  SEED_ADMIN_PASSWORD: z.string().min(12).optional(),
 });
 
 export const env = envSchema.parse(process.env);

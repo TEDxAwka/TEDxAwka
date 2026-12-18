@@ -24,7 +24,10 @@ async function seed(): Promise<void> {
   const passwordHash = await hashPassword(SEED_ADMIN_PASSWORD);
   await UserModel.updateOne(
     { email: SEED_ADMIN_EMAIL.toLowerCase() },
-    { $setOnInsert: { name: "TEDxAwka Administrator", email: SEED_ADMIN_EMAIL.toLowerCase(), passwordHash, role: "admin", isActive: true } },
+    {
+      $setOnInsert: { name: "TEDxAwka Administrator", email: SEED_ADMIN_EMAIL.toLowerCase() },
+      $set: { passwordHash, role: "admin", isActive: true },
+    },
     { upsert: true },
   );
 
@@ -142,7 +145,7 @@ async function seed(): Promise<void> {
     { $setOnInsert: { key: "site-content", value: { socialLinks: {}, footerCopy: "" } } },
     { upsert: true },
   );
-  console.info("TEDxAwka sample content is ready.");
+  console.info("TEDxAwka sample content is ready. Seed admin credentials were synchronized from .env.");
 }
 
 seed()
