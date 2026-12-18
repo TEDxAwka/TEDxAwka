@@ -1,0 +1,176 @@
+.speakers-section {
+  --header-h: 92px;
+  --pin-h: calc(100svh - var(--header-h));
+  --card-w: clamp(220px, 21vw, 310px);
+  --step: clamp(250px, 26vw, 380px);
+  position: relative;
+  scroll-margin-top: var(--header-h);
+  background-color: #000000;
+  /* background-image: radial-gradient(rgb(255 255 255 / 6%) 1px, transparent 1.2px); */
+  background-size: 24px 24px;
+  color: #fff;
+}
+/* Tall track: the scroll distance that drives the carousel */
+.speakers-section.is-pinned {
+  height: calc(var(--pin-h) + (var(--n) - 1) * 55vh);
+}
+.speakers-pin {
+  display: flex;
+  min-height: min(var(--pin-h), 760px);
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: clamp(40px, 6vw, 72px);
+}
+.is-pinned .speakers-pin {
+  position: sticky;
+  top: var(--header-h);
+  height: var(--pin-h);
+  min-height: 0;
+}
+.speakers-head {
+  position: relative;
+  z-index: 200;
+  max-width: 460px;
+  margin: 0 auto;
+  padding-inline: 20px;
+  text-align: center;
+}
+.speakers-head h2 {
+  margin: 0;
+  font-size: clamp(36px, 4.6vw, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.speakers-head p {
+  margin: 14px 0 0;
+  color: #9a9794;
+  font-size: clamp(14px, 1.3vw, 16px);
+  line-height: 1.5;
+}
+.speakers-progress {
+  display: block;
+  width: 92px;
+  height: 2px;
+  margin: 26px auto 0;
+  background: rgb(255 255 255 / 18%);
+  overflow: hidden;
+}
+.speakers-progress::after {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ted-red);
+  content: "";
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+.speakers-stage {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+  perspective: 1500px;
+}
+.speaker-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--card-w);
+  padding: 12px 12px 18px;
+  border-radius: 8px;
+  background: #0b0b0b;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 45%);
+  filter: brightness(var(--b, 1));
+  opacity: var(--o, 1);
+  transform: translate(-50%, -50%) translateX(calc(var(--d) * var(--step)))
+    translateZ(calc(var(--ad) * -120px)) rotateY(calc(var(--r) * -28deg));
+  will-change: transform;
+}
+.speaker-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-inline: 4px;
+  color: #6a6663;
+  font-size: 14px;
+  line-height: 1;
+}
+.speaker-card-top i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ted-red);
+}
+.speaker-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.18;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.speaker-photo-empty {
+  display: grid;
+  place-items: center;
+  background: var(--ted-red);
+  color: #fff;
+  font-size: clamp(44px, 5vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+.speaker-card h3 {
+  margin: 14px 4px 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.speaker-card p {
+  margin: 5px 4px 0;
+  color: #8f8b88;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.speakers-empty {
+  padding: 40px 20px;
+  border-top: 0;
+  color: #9a9794;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .speakers-section {
+    --header-h: 112px;
+    --card-w: min(66vw, 280px);
+    --step: min(70vw, 300px);
+  }
+}
+
+/* Reduced motion: no pinning or 3D, just a swipeable row */
+@media (prefers-reduced-motion: reduce) {
+  .speakers-section.is-pinned {
+    height: auto;
+  }
+  .is-pinned .speakers-pin {
+    position: static;
+    height: auto;
+  }
+  .speakers-progress {
+    display: none;
+  }
+  .speakers-stage {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 40px 20px 56px;
+    perspective: none;
+    scroll-snap-type: x mandatory;
+  }
+  .speaker-card {
+    position: static;
+    flex: 0 0 var(--card-w);
+    filter: none;
+    opacity: 1;
+    transform: none;
+    scroll-snap-align: center;
+  }
+}

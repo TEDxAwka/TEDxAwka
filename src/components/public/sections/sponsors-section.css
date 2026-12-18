@@ -1,0 +1,131 @@
+.sponsors-section {
+  --inset: clamp(20px, 9vw, 160px);
+  position: relative;
+  overflow: hidden;
+  scroll-margin-top: 92px;
+  padding: clamp(64px, 9vw, 130px) 0 clamp(150px, 20vw, 300px);
+  background: var(--ted-red);
+  color: #fff;
+}
+.sponsors-art {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(32vw, 460px);
+  height: 82%;
+  color: #fff;
+  opacity: 0.28;
+  pointer-events: none;
+}
+.sponsors-section h2 {
+  position: relative;
+  z-index: 1;
+  max-width: 11em;
+  margin: 0 0 clamp(40px, 5vw, 72px);
+  padding-inline: var(--inset);
+  font-size: clamp(40px, 5.4vw, 80px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.sponsors-marquee {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding-left: var(--inset);
+}
+.sponsors-track {
+  display: flex;
+  width: max-content;
+  animation: sponsors-scroll var(--dur, 40s) linear infinite;
+}
+.sponsors-marquee:hover .sponsors-track,
+.sponsors-marquee:focus-within .sponsors-track {
+  animation-play-state: paused;
+}
+.sponsor-set {
+  display: flex;
+  flex-shrink: 0;
+  gap: clamp(16px, 3.2vw, 82px);
+  padding-right: clamp(16px, 3.2vw, 82px);
+}
+@keyframes sponsors-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.sponsor-pill {
+  display: flex;
+  width: clamp(220px, 31vw, 400px);
+  height: clamp(72px, 7.6vw, 97px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: #121212;
+  color: #fff;
+  text-decoration: none;
+}
+.sponsor-pill img {
+  max-width: 100%;
+  max-height: 46%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.sponsor-name {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: clamp(16px, 1.6vw, 21px);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sponsor-pill small {
+  color: #a8a4a1;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+a.sponsor-pill:hover {
+  background: #000;
+}
+a.sponsor-pill:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.sponsors-empty {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding-inline: var(--inset);
+  font-size: 16px;
+}
+
+@media (max-width: 640px) {
+  .sponsors-art {
+    width: 70vw;
+    height: 60%;
+  }
+  .sponsor-pill {
+    width: 220px;
+    padding: 0 22px;
+  }
+}
+
+/* Reduced motion: a still, swipeable row instead of the scrolling loop */
+@media (prefers-reduced-motion: reduce) {
+  .sponsors-marquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sponsors-track {
+    animation: none;
+  }
+  .sponsor-set[aria-hidden="true"] {
+    display: none;
+  }
+}

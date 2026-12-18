@@ -1,0 +1,140 @@
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  padding: 0 clamp(12px, 4vw, 56px);
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(12px);
+}
+.site-header-bar {
+  display: flex;
+  min-height: 92px;
+  max-width: 1400px;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  margin: 0 auto;
+  padding: 0 clamp(0px, 2vw, 28px);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  color: #171717;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wordmark-ted,
+.wordmark-x {
+  color: var(--ted-red);
+  font-weight: 800;
+}
+.wordmark-ted {
+  font-size: 30px;
+  letter-spacing: -0.06em;
+}
+.wordmark-x {
+  position: relative;
+  top: -0.7em;
+  margin-left: 1px;
+  font-size: 16px;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.wordmark-place {
+  margin-left: 6px;
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 36px);
+}
+.site-nav a,
+.header-contact {
+  color: #171717;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.site-nav a:hover,
+.header-contact:hover {
+  color: var(--ted-red);
+}
+.nav-contact-mobile {
+  display: none;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 28px;
+}
+.header-cta {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: #121212;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.header-cta:hover {
+  background: var(--ted-red);
+}
+.wordmark:focus-visible,
+.site-nav a:focus-visible,
+.header-contact:focus-visible,
+.header-cta:focus-visible {
+  outline: 2px solid var(--ted-red);
+  outline-offset: 3px;
+}
+@media (max-width: 860px) {
+  .site-header-bar {
+    min-height: 68px;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    padding: 10px 4px 0;
+  }
+  .wordmark-ted {
+    font-size: 24px;
+  }
+  .wordmark-x {
+    font-size: 13px;
+  }
+  .wordmark-place {
+    font-size: 25px;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .header-contact {
+    display: none;
+  }
+  .header-cta {
+    min-height: 42px;
+    padding: 0 20px;
+    font-size: 13px;
+  }
+  .site-nav {
+    order: 3;
+    width: 100%;
+    gap: 22px;
+    overflow-x: auto;
+    padding: 10px 0 12px;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .site-nav a {
+    font-size: 13px;
+  }
+  .nav-contact-mobile {
+    display: inline;
+  }
+}

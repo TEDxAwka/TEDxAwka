@@ -1,0 +1,214 @@
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(32px, 5vw, 72px) clamp(24px, 5vw, 72px) clamp(32px, 4vw, 56px);
+  background: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 38%,
+    #240003 62%,
+    #5a0002 82%,
+    #8a0004 100%
+  );
+  color: #fff;
+}
+.footer-art {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(62vw, 820px);
+  height: 78%;
+  color: #8a6a6e;
+  opacity: 0.55;
+  transform: translateX(-46%);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+}
+
+.footer-wordmark {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  max-width: 1700px;
+  margin: 0 auto;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.footer-wordmark-ted,
+.footer-wordmark-x {
+  color: var(--ted-red);
+  font-weight: 800;
+}
+.footer-wordmark-ted {
+  font-size: clamp(64px, 13.4vw, 220px);
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+.footer-wordmark-x {
+  position: relative;
+  top: -0.8em;
+  margin-right: auto;
+  margin-left: 0.02em;
+  font-size: clamp(34px, 7vw, 116px);
+  line-height: 0;
+}
+.footer-wordmark-place {
+  font-size: clamp(64px, 13.4vw, 220px);
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.footer-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  max-width: 1700px;
+  justify-content: space-between;
+  gap: 40px;
+  margin: clamp(48px, 8vw, 120px) auto 0;
+  padding-inline: clamp(0px, 2vw, 40px);
+}
+.footer-left,
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 56px;
+}
+.footer-tagline {
+  max-width: 7em;
+  margin: 0;
+  background: linear-gradient(180deg, #fff 45%, #ffd6da 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(40px, 5.6vw, 84px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+.footer-contact {
+  display: grid;
+  gap: 8px;
+  font-style: normal;
+  font-weight: 600;
+}
+.footer-contact span {
+  color: #d9b8bb;
+  font-size: 16px;
+}
+.footer-contact a {
+  color: #e2c4c7;
+  font-size: clamp(16px, 1.6vw, 22px);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.footer-contact a:hover {
+  color: #fff;
+}
+
+.footer-right {
+  align-items: flex-end;
+}
+.footer-links {
+  display: grid;
+  min-width: 200px;
+  gap: 22px;
+  align-self: flex-start;
+  margin-left: auto;
+}
+.footer-links h2 {
+  margin: 0 0 6px;
+  color: #c9c9c9;
+  font-size: 20px;
+  font-weight: 600;
+}
+.footer-links a {
+  color: #8c8c8c;
+  font-size: 17px;
+  text-decoration: none;
+}
+.footer-links a:hover {
+  color: #fff;
+}
+.footer-end {
+  display: grid;
+  justify-items: end;
+  gap: 20px;
+}
+.footer-socials {
+  display: flex;
+  gap: 16px;
+}
+.footer-socials a {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border-radius: 14px;
+  background: #fff;
+  color: #111;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.footer-socials a:hover {
+  transform: translateY(-3px);
+}
+.footer-copy {
+  margin: 0;
+  font-size: 16px;
+}
+.footer-links a:focus-visible,
+.footer-contact a:focus-visible,
+.footer-socials a:focus-visible,
+.footer-wordmark:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .site-footer {
+    padding-inline: 20px;
+  }
+  .footer-body {
+    flex-direction: column;
+    gap: 40px;
+    padding-inline: 0;
+  }
+  .footer-left,
+  .footer-right {
+    gap: 36px;
+  }
+  .footer-right {
+    align-items: stretch;
+  }
+  .footer-links {
+    margin-left: 0;
+    gap: 16px;
+  }
+  .footer-links h2 {
+    font-size: 18px;
+  }
+  .footer-links a {
+    font-size: 16px;
+  }
+  .footer-end {
+    justify-items: start;
+  }
+  .footer-socials a {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+  .footer-art {
+    width: 110vw;
+    height: 60%;
+    transform: translateX(-50%);
+  }
+}
