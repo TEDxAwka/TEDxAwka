@@ -111,6 +111,18 @@
 .footer-contact a:hover {
   color: #fff;
 }
+.footer-newsletter { display: grid; max-width: 460px; gap: 10px; }
+.footer-newsletter h2 { margin: 0; color: #fff; font-size: clamp(20px, 2vw, 28px); }
+.footer-newsletter > p { margin: 0; color: #d0c5c5; font-size: 14px; }
+.newsletter-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 6px; }
+.newsletter-form > input { min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #6a5858; border-radius: 10px; background: rgb(255 255 255 / 8%); color: #fff; font: inherit; }
+.newsletter-form > input::placeholder { color: #c1b8b8; }
+.newsletter-form > button { padding: 0 16px; border: 0; border-radius: 10px; background: #fff; color: #151515; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.newsletter-form > button:disabled { opacity: .65; cursor: wait; }
+.newsletter-form > p { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; }
+.newsletter-error { color: #ffb8b8; }
+.newsletter-success { color: #c9f4d3; }
+.newsletter-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
 
 .footer-right {
   align-items: flex-end;
@@ -166,6 +178,8 @@
 }
 .footer-links a:focus-visible,
 .footer-contact a:focus-visible,
+.newsletter-form input:focus-visible,
+.newsletter-form button:focus-visible,
 .footer-socials a:focus-visible,
 .footer-wordmark:focus-visible {
   outline: 2px solid #fff;

@@ -4,7 +4,7 @@ import { contentFields, timestamps } from "./shared";
 export interface PostRecord {
   authorId?: Types.ObjectId; title: string; slug: string; category?: string; excerpt?: string;
   bodyJson: Record<string, unknown>; bodyHtml: string; coverImageUrl?: string; publishedAt?: Date;
-  status: "draft" | "published" | "archived"; sortOrder: number;
+  status: "draft" | "published" | "archived"; sortOrder: number; createdAt?: Date; updatedAt?: Date;
 }
 
 const postSchema = new Schema<PostRecord>({

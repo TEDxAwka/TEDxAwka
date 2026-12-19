@@ -98,7 +98,8 @@ function TicketEditor({ ticket, events, selectedEventId }: { ticket?: AdminTicke
         <label>Description<textarea name="description" rows={3} defaultValue={ticket?.description ?? ""} maxLength={2000} /></label>
         <label>Benefits <span className="ticket-label-note">one per line</span><textarea name="benefits" rows={3} defaultValue={ticket?.benefits.join("\n") ?? ""} maxLength={4000} /></label>
         <label>Moniepoint checkout URL<input name="checkoutUrl" type="url" inputMode="url" placeholder="https://…" defaultValue={ticket?.checkoutUrl ?? ""} /></label>
-        <p className="ticket-editor-hint">Use a secure HTTPS Moniepoint payment link. An empty link keeps booking disabled on the public site.</p>
+        <p className="ticket-editor-hint">Create a checkout/payment link in your Moniepoint Business account for this ticket, then paste its HTTPS URL here. Check that the checkout amount and currency match the ticket above. Leave blank to keep booking disabled.</p>
+        {ticket?.checkoutUrl ? <a className="ticket-checkout-preview" href={ticket.checkoutUrl} target="_blank" rel="noreferrer">Open saved checkout link ↗</a> : null}
         <div className="ticket-editor-actions">
           <button type="submit" name="actionStatus" value="draft" className="ticket-button-secondary">Save draft</button>
           <button type="button" className="ticket-button-secondary" onClick={(event) => openPreview(event.currentTarget.form)}>Preview</button>

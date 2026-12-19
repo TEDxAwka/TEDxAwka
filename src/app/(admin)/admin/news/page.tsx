@@ -17,7 +17,7 @@ export default async function NewsAdminPage({ searchParams }: { searchParams: Pr
   const records: CollectionRecord[] = posts.map((post) => ({ id: post.id, status: post.status, values: { title: post.title, slug: post.slug, category: post.category, excerpt: post.excerpt, coverImageUrl: post.coverImageUrl, bodyJson: post.bodyJson, sortOrder: String(post.sortOrder) }, cells: [post.title, post.category, post.author, post.updatedAt] }));
   return <main className="collection-page"><AdminPageHeading breadcrumb="CONTENT / NEWS" title="News & Updates" /><div className="collection-page-content">
     {query.saved ? <p className="collection-notice" role="status">Article {query.saved === "published" ? "published" : "saved as draft"}.</p> : null}{query.error ? <p className="collection-error" role="alert">{query.error}</p> : null}
-    <CollectionManager title="News & Updates" description="Create, edit, preview and publish stories for the public website." createLabel="Write article" columns={["Article", "Category", "Author", "Updated"]} fields={fields} records={records} selectedId={query.post} action={savePostAction} emptyLabel="No articles yet." />
+    <CollectionManager title="News & Updates" description="Create, edit, preview and publish stories for the public website." createLabel="Write article" columns={["Article", "Category", "Author", "Updated"]} fields={fields} records={records} selectedId={query.post} action={savePostAction} serverPreview emptyLabel="No articles yet." />
     <footer className="collection-page-footer">TEDxAwka content management</footer>
   </div></main>;
 }

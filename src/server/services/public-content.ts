@@ -8,13 +8,26 @@ import { SessionModel } from "@/server/db/models/session";
 import { SettingModel } from "@/server/db/models/setting";
 import { SpeakerModel } from "@/server/db/models/speaker";
 import { SponsorModel } from "@/server/db/models/sponsor";
+import { MediaModel } from "@/server/db/models/media";
 import { TicketTypeModel } from "@/server/db/models/ticket-type";
+import { TeamMemberModel } from "@/server/db/models/team-member";
+import { PostModel } from "@/server/db/models/post";
 
 const socialLinksSchema = z.record(z.string(), z.string());
 const siteSettingsSchema = z
   .object({
     footerCopy: z.string().optional(),
     socialLinks: socialLinksSchema.optional(),
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().optional(),
+    tedxProgrammeDescription: z.string().optional(),
+    footerLicenseStatement: z.string().optional(),
+    aboutIntro: z.string().optional(),
+    vision: z.string().optional(),
+    mission: z.string().optional(),
+    aboutStory: z.string().optional(),
+    aboutVideoUrl: z.string().optional(),
+    contactPhotoUrl: z.string().optional(),
   })
   .passthrough();
 
@@ -42,9 +55,11 @@ export type PublicHomeData = {
   sessions: Array<{
     id: string;
     title: string;
+    type?: string;
     description?: string;
     startsAt: string;
     endsAt?: string;
+    location?: string;
     speakerName?: string;
   }>;
   tickets: Array<{
@@ -61,9 +76,22 @@ export type PublicHomeData = {
     name: string;
     tier?: string;
     websiteUrl?: string;
+    logoUrl?: string;
   }>;
   faqs: Array<{ id: string; question: string; answer: string }>;
+  team: Array<{ id: string; name: string; roleTitle: string; groupName: string; linkedinUrl?: string; bio?: string; photoUrl?: string }>;
+  posts: Array<{ id: string; title: string; slug: string; category?: string; excerpt?: string; coverImageUrl?: string; publishedAt: string; bodyHtml: string }>;
   footerCopy?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  tedxProgrammeDescription?: string;
+  footerLicenseStatement?: string;
+  aboutIntro?: string;
+  vision?: string;
+  mission?: string;
+  aboutStory?: string;
+  aboutVideoUrl?: string;
+  contactPhotoUrl?: string;
   footerSocialLinks: Record<string, string>;
 };
 
@@ -73,13 +101,19 @@ export const getPublicHomeData = unstable_cache(
     const eventDocument = await EventModel.findOne({ status: "published" })
       .sort({ sortOrder: 1, date: 1 })
       .lean();
-    const [speakerDocuments, faqDocuments, settingDocument] = await Promise.all(
+    const [speakerDocuments, faqDocuments, teamDocuments, settingDocument, sponsorDocuments, mediaDocuments, postDocuments] = await Promise.all(
       [
         SpeakerModel.find({ status: "published" })
           .sort({ sortOrder: 1, name: 1 })
           .lean(),
         FaqModel.find({ status: "published" }).sort({ sortOrder: 1 }).lean(),
+        TeamMemberModel.find({ status: "published" }).sort({ sortOrder: 1, name: 1 }).lean(),
         SettingModel.findOne({ key: "site-content" }).lean(),
+        eventDocument
+          ? SponsorModel.find({ status: "published", $or: [{ eventId: { $exists: false } }, { eventId: null }, { eventId: eventDocument._id }] }).sort({ sortOrder: 1, name: 1 }).lean()
+          : SponsorModel.find({ status: "published", $or: [{ eventId: { $exists: false } }, { eventId: null }] }).sort({ sortOrder: 1, name: 1 }).lean(),
+        MediaModel.find({ status: "published" }).select({ storageKey: 1 }).lean(),
+        PostModel.find({ status: "published" }).sort({ publishedAt: -1, sortOrder: 1 }).lean(),
       ],
     );
 
@@ -90,13 +124,25 @@ export const getPublicHomeData = unstable_cache(
         speakers: [],
         sessions: [],
         tickets: [],
-        sponsors: [],
+        sponsors: sponsorDocuments.map((sponsor) => ({ id: sponsor._id.toString(), name: sponsor.name, tier: sponsor.tier, websiteUrl: sponsor.websiteUrl, logoUrl: sponsor.logoMediaId && mediaDocuments.some((media) => media._id.toString() === sponsor.logoMediaId?.toString()) ? "/api/media/" + sponsor.logoMediaId.toString() + "/file" : undefined })),
         faqs: faqDocuments.map((faq) => ({
           id: faq._id.toString(),
           question: faq.question,
           answer: faq.answer,
         })),
+        team: teamDocuments.map((member) => ({ id: member._id.toString(), name: member.name, roleTitle: member.roleTitle, groupName: member.groupName ?? "Planning Team & Team Leads", linkedinUrl: member.linkedinUrl, bio: member.bio, photoUrl: member.photoUrl })),
+        posts: postDocuments.map((post) => ({ id: post._id.toString(), title: post.title, slug: post.slug, category: post.category, excerpt: post.excerpt, coverImageUrl: post.coverImageUrl, publishedAt: postDate(post.publishedAt, post.createdAt), bodyHtml: post.bodyHtml })),
         footerCopy: settings.success ? settings.data.footerCopy : undefined,
+        seoTitle: settings.success ? settings.data.seoTitle : undefined,
+        seoDescription: settings.success ? settings.data.seoDescription : undefined,
+        tedxProgrammeDescription: settings.success ? settings.data.tedxProgrammeDescription : undefined,
+        footerLicenseStatement: settings.success ? settings.data.footerLicenseStatement : undefined,
+        aboutIntro: settings.success ? settings.data.aboutIntro : undefined,
+        vision: settings.success ? settings.data.vision : undefined,
+        mission: settings.success ? settings.data.mission : undefined,
+        aboutStory: settings.success ? settings.data.aboutStory : undefined,
+        aboutVideoUrl: settings.success ? settings.data.aboutVideoUrl : undefined,
+        contactPhotoUrl: settings.success ? settings.data.contactPhotoUrl : undefined,
         footerSocialLinks: settings.success
           ? (settings.data.socialLinks ?? {})
           : {},
@@ -104,7 +150,7 @@ export const getPublicHomeData = unstable_cache(
     }
 
     const eventId = eventDocument._id;
-    const [sessionDocuments, ticketDocuments, sponsorDocuments] =
+    const [sessionDocuments, ticketDocuments] =
       await Promise.all([
         SessionModel.find({ eventId, status: "published" })
           .sort({ sortOrder: 1, startsAt: 1 })
@@ -112,10 +158,8 @@ export const getPublicHomeData = unstable_cache(
         TicketTypeModel.find({ eventId, status: "published" })
           .sort({ sortOrder: 1 })
           .lean(),
-        SponsorModel.find({ status: "published" })
-          .sort({ sortOrder: 1, name: 1 })
-          .lean(),
       ]);
+    const mediaIds = new Set(mediaDocuments.map((media) => media._id.toString()));
 
     const speakerDtos = speakerDocuments.map((speaker) => ({
       id: speaker._id.toString(),
@@ -148,9 +192,11 @@ export const getPublicHomeData = unstable_cache(
       sessions: sessionDocuments.map((session) => ({
         id: session._id.toString(),
         title: session.title,
+        type: session.sessionType,
         description: session.description,
         startsAt: session.startsAt.toISOString(),
         endsAt: session.endsAt?.toISOString(),
+        location: session.location,
         speakerName: session.speakerId
           ? speakerNames.get(session.speakerId.toString())
           : undefined,
@@ -171,13 +217,26 @@ export const getPublicHomeData = unstable_cache(
         name: sponsor.name,
         tier: sponsor.tier,
         websiteUrl: sponsor.websiteUrl,
+        logoUrl: sponsor.logoMediaId && mediaIds.has(sponsor.logoMediaId.toString()) ? "/api/media/" + sponsor.logoMediaId.toString() + "/file" : undefined,
       })),
       faqs: faqDocuments.map((faq) => ({
         id: faq._id.toString(),
         question: faq.question,
         answer: faq.answer,
       })),
+      team: teamDocuments.map((member) => ({ id: member._id.toString(), name: member.name, roleTitle: member.roleTitle, groupName: member.groupName ?? "Planning Team & Team Leads", linkedinUrl: member.linkedinUrl, bio: member.bio, photoUrl: member.photoUrl })),
+      posts: postDocuments.map((post) => ({ id: post._id.toString(), title: post.title, slug: post.slug, category: post.category, excerpt: post.excerpt, coverImageUrl: post.coverImageUrl, publishedAt: postDate(post.publishedAt, post.createdAt), bodyHtml: post.bodyHtml })),
       footerCopy: settings.success ? settings.data.footerCopy : undefined,
+      seoTitle: settings.success ? settings.data.seoTitle : undefined,
+      seoDescription: settings.success ? settings.data.seoDescription : undefined,
+      tedxProgrammeDescription: settings.success ? settings.data.tedxProgrammeDescription : undefined,
+      footerLicenseStatement: settings.success ? settings.data.footerLicenseStatement : undefined,
+      aboutIntro: settings.success ? settings.data.aboutIntro : undefined,
+      vision: settings.success ? settings.data.vision : undefined,
+      mission: settings.success ? settings.data.mission : undefined,
+      aboutStory: settings.success ? settings.data.aboutStory : undefined,
+      aboutVideoUrl: settings.success ? settings.data.aboutVideoUrl : undefined,
+      contactPhotoUrl: settings.success ? settings.data.contactPhotoUrl : undefined,
       footerSocialLinks: settings.success
         ? (settings.data.socialLinks ?? {})
         : {},
@@ -194,6 +253,9 @@ export const getPublicHomeData = unstable_cache(
       "public-sponsors",
       "public-faqs",
       "public-settings",
+      "public-media",
+      "public-team",
+      "public-news",
     ],
   },
 );
@@ -205,4 +267,8 @@ function isSecureCheckoutUrl(value: string | undefined): boolean {
   } catch {
     return false;
   }
+}
+
+function postDate(publishedAt?: Date, createdAt?: Date): string {
+  return (publishedAt ?? createdAt ?? new Date(0)).toISOString();
 }

@@ -4,14 +4,13 @@ export type ListEditorFilter = "ALL" | "PUBLISHED" | "DRAFT";
 
 export type ListEditorShellProps = {
   title: string;
-  description?: string;
   filters?: ReactNode;
   table: ReactNode;
   editor: ReactNode;
 };
 
 /** Shared list, filters, table, and side editor composition for admin content screens. */
-export function ListEditorShell({ title, description, filters, table, editor }: ListEditorShellProps) {
+export function ListEditorShell({ title, filters, table, editor }: ListEditorShellProps) {
   return (
     <section className="admin-list-editor-shell" aria-label={`${title} management`}>
       <nav aria-label={`${title} status filters`}>{filters}</nav>

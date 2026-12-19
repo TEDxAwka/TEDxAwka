@@ -6,6 +6,7 @@ export type PublicSession = PublicHomeData["sessions"][number];
 export type PublicTicket = PublicHomeData["tickets"][number];
 export type PublicSponsor = PublicHomeData["sponsors"][number];
 export type PublicFaq = PublicHomeData["faqs"][number];
+export type PublicTeamMember = PublicHomeData["team"][number];
 
 export function formatNaira(priceKobo: number): string {
   return new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(priceKobo / 100);

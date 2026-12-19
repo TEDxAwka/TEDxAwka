@@ -2,6 +2,16 @@
   --notch: #fff;
   padding-block: clamp(56px, 8vw, 110px);
 }
+.tickets-page {
+  min-height: 60vh;
+  padding-top: clamp(72px, 10vw, 140px);
+}
+.tickets-event-meta {
+  margin: 20px auto 0;
+  color: var(--muted);
+  font-size: clamp(14px, 1.5vw, 18px);
+  line-height: 1.6;
+}
 .tickets-head {
   margin-bottom: clamp(32px, 5vw, 72px);
   text-align: center;

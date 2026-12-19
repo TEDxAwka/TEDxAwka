@@ -23,7 +23,7 @@ export default async function TicketsAdminPage({ searchParams }: PageProps) {
           <div>
             <p>TEDxAWKA / MANAGEMENT</p>
             <h2>Tickets</h2>
-            <span>Manage ticket types, prices and Moniepoint checkout destinations.</span>
+            <span>Set ticket prices and connect each ticket to its Moniepoint checkout link.</span>
           </div>
           <Link href="/admin/tickets?new=1">Add ticket type</Link>
         </section>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PublicTicket } from "./shared";
 import { formatNaira } from "./shared";
+import type { PublicHomeData } from "@/server/services/public-content";
 import "./tickets-section.css";
 
 /* Decorative bridge, shown on the wide third ticket (VIP). */
@@ -29,16 +30,29 @@ function TicketArt() {
   );
 }
 
-export function TicketsSection({ tickets }: { tickets: PublicTicket[] }) {
+export function TicketsSection({
+  tickets,
+  event,
+  standalone = false,
+}: {
+  tickets: PublicTicket[];
+  event?: PublicHomeData["event"];
+  standalone?: boolean;
+}) {
   return (
     <section
-      className="tickets-section section-wrap"
+      className={`tickets-section section-wrap${standalone ? " tickets-page" : ""}`}
       id="tickets"
       aria-labelledby="tickets-title"
     >
       <div className="tickets-head">
-        <p className="tickets-kicker">Tickets</p>
-        <h2 id="tickets-title">Choose how you want to attend.</h2>
+        <p className="tickets-kicker">{standalone ? "Registration" : "Tickets"}</p>
+        <h2 id="tickets-title">{standalone ? "Choose your TEDxAwka experience." : "Choose how you want to attend."}</h2>
+        {standalone && event ? (
+          <p className="tickets-event-meta">
+            {event.name} · {new Date(event.date).toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" })} · {event.venue}{event.address ? `, ${event.address}` : ""}
+          </p>
+        ) : null}
       </div>
 
       {tickets.length ? (
@@ -91,9 +105,7 @@ export function TicketsSection({ tickets }: { tickets: PublicTicket[] }) {
       ) : (
         <p className="empty-note">Ticket details will appear here.</p>
       )}
-      <p className="payment-note">
-        Secure ticket checkout powered by Moniepoint.
-      </p>
+      <p className="payment-note">Secure ticket checkout powered by Moniepoint.</p>
     </section>
   );
 }
