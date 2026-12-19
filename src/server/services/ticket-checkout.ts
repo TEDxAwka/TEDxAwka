@@ -3,6 +3,8 @@ import { z } from "zod";
 import { connectToDatabase } from "@/server/db/connection";
 import { TicketClickModel } from "@/server/db/models/ticket-click";
 import { TicketTypeModel } from "@/server/db/models/ticket-type";
+import { EventModel } from "@/server/db/models/event";
+import { getEligibleCheckoutUrl } from "@/lib/ticket-checkout";
 
 const ticketIdSchema = z.string().regex(/^[a-f\d]{24}$/i);
 
@@ -15,25 +17,11 @@ export async function recordTicketClickAndGetCheckout(
 
   await connectToDatabase();
   const ticket = await TicketTypeModel.findById(parsedId.data).lean();
-  if (!ticket || ticket.status !== "published") return null;
-
-  const now = Date.now();
-  if ((ticket.salesStartAt && ticket.salesStartAt.getTime() > now)
-    || (ticket.salesEndAt && ticket.salesEndAt.getTime() < now)) return null;
-
-  const checkoutUrl = validateCheckoutUrl(ticket.checkoutUrl);
+  if (!ticket) return null;
+  const event = await EventModel.findOne({ _id: ticket.eventId, status: "published" }).select({ _id: 1 }).lean();
+  const checkoutUrl = getEligibleCheckoutUrl(ticket, event ? "published" : undefined);
   if (!checkoutUrl) return null;
 
   await TicketClickModel.create({ ticketTypeId: ticket._id, ...requestInfo });
   return checkoutUrl;
-}
-
-function validateCheckoutUrl(value: string | undefined): string | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.toString() : null;
-  } catch {
-    return null;
-  }
 }

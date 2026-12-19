@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { ListEditorShell } from "@/components/admin/list-editor-shell";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
@@ -19,6 +20,8 @@ export function CollectionManager({
   selectedId,
   action,
   secondaryActionLabel,
+  createAction,
+  serverPreview = false,
   emptyLabel = "No records yet.",
 }: {
   title: string;
@@ -30,6 +33,8 @@ export function CollectionManager({
   selectedId?: string;
   action: ServerAction;
   secondaryActionLabel?: string;
+  createAction?: ReactNode;
+  serverPreview?: boolean;
   emptyLabel?: string;
 }) {
   const [filter, setFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT">("ALL");
@@ -37,16 +42,38 @@ export function CollectionManager({
   const [selectedRecordId, setSelectedRecordId] = useState(selectedId ?? "");
   const [preview, setPreview] = useState(false);
   const [previewValues, setPreviewValues] = useState<Record<string, string>>({});
+  const [previewHtml, setPreviewHtml] = useState("");
+  const [previewError, setPreviewError] = useState("");
   const selected = records.find((record) => record.id === selectedRecordId);
   const filtered = useMemo(() => records.filter((record) => {
     const matchesStatus = filter === "ALL" || record.status.toUpperCase() === filter;
     return matchesStatus && Object.values(record.values).join(" ").toLowerCase().includes(search.toLowerCase());
   }), [records, filter, search]);
 
-  function openPreview(form: HTMLFormElement | null) {
+  useEffect(() => {
+    if (selectedId && records.some((record) => record.id === selectedId)) setSelectedRecordId(selectedId);
+  }, [selectedId, records]);
+
+  async function openPreview(form: HTMLFormElement | null) {
     if (!form) return;
     const values = Object.fromEntries(new FormData(form).entries());
-    setPreviewValues(Object.fromEntries(Object.entries(values).map(([key, value]) => [key, String(value)])));
+    const stringValues = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, String(value)]));
+    setPreviewError("");
+    if (serverPreview) {
+      try {
+        const response = await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(stringValues) });
+        const result = await response.json() as { title?: string; category?: string; excerpt?: string; html?: string; error?: string };
+        if (!response.ok) throw new Error(result.error ?? "Article preview could not be prepared.");
+        setPreviewValues({ title: result.title ?? "", category: result.category ?? "", excerpt: result.excerpt ?? "" });
+        setPreviewHtml(result.html ?? "");
+      } catch (error) {
+        setPreviewError(error instanceof Error ? error.message : "Article preview could not be prepared.");
+        return;
+      }
+    } else {
+      setPreviewValues(stringValues);
+      setPreviewHtml("");
+    }
     setPreview(true);
   }
 
@@ -61,7 +88,7 @@ export function CollectionManager({
       <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}<th>Status</th></tr></thead>
       <tbody>
         {filtered.map((record) => <tr key={record.id} className={selectedRecordId === record.id ? "collection-row-selected" : ""}>
-          {record.cells.map((cell, index) => index === 0
+        {record.cells.map((cell, index) => index === 0
             ? <td key={`${record.id}-${index}`}><button className="collection-row-link" type="button" onClick={() => setSelectedRecordId(record.id)}>{cell}</button></td>
             : <td key={`${record.id}-${index}`}>{cell}</td>)}
           <td><button className={`collection-status ${record.status}`} type="button" onClick={() => setSelectedRecordId(record.id)}>{record.status}</button></td>
@@ -93,8 +120,9 @@ export function CollectionManager({
   </>;
 
   return <>
-    <section className="collection-banner"><div><p>TEDxAWKA / MANAGEMENT</p><h2>{title}</h2><span>{description}</span></div><div className="collection-banner-actions">{secondaryActionLabel ? <button type="button" onClick={() => window.print()}>{secondaryActionLabel}</button> : null}<button type="button" onClick={() => setSelectedRecordId("")}>{createLabel}</button></div></section>
+    <section className="collection-banner"><div><p>TEDxAWKA / MANAGEMENT</p><h2>{title}</h2><span>{description}</span></div><div className="collection-banner-actions">{secondaryActionLabel ? <button type="button" onClick={() => window.print()}>{secondaryActionLabel}</button> : null}{createAction ?? <button type="button" onClick={() => setSelectedRecordId("")}>{createLabel}</button>}</div></section>
     <ListEditorShell title={title} filters={filterControls} table={table} editor={editor} />
-    {preview ? <div className="collection-preview-backdrop" role="presentation" onClick={() => setPreview(false)}><section className="collection-preview" role="dialog" aria-modal="true" aria-labelledby="collection-preview-title" onClick={(event) => event.stopPropagation()}><button className="collection-preview-close" type="button" aria-label="Close preview" onClick={() => setPreview(false)}>×</button><p>CONTENT PREVIEW</p><h2 id="collection-preview-title">{previewValues.title || previewValues.name || previewValues.question || previewValues.filename || "Preview"}</h2>{fields.filter((field) => field.type === "textarea").map((field) => <p key={field.name}>{previewValues[field.name]}</p>)}</section></div> : null}
+    {previewError ? <p className="collection-error" role="alert">{previewError}</p> : null}
+    {preview ? <div className="collection-preview-backdrop" role="presentation" onClick={() => setPreview(false)}><section className="collection-preview" role="dialog" aria-modal="true" aria-labelledby="collection-preview-title" onClick={(event) => event.stopPropagation()}><button className="collection-preview-close" type="button" aria-label="Close preview" onClick={() => setPreview(false)}>×</button><p>CONTENT PREVIEW</p><h2 id="collection-preview-title">{previewValues.title || previewValues.name || previewValues.question || previewValues.filename || "Preview"}</h2>{serverPreview ? <><p>{previewValues.category}</p><p>{previewValues.excerpt}</p><div className="news-preview-body" dangerouslySetInnerHTML={{ __html: previewHtml }} /></> : fields.filter((field) => field.type === "textarea").map((field) => <p key={field.name}>{previewValues[field.name]}</p>)}</section></div> : null}
   </>;
 }

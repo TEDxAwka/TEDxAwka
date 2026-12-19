@@ -1,16 +1,18 @@
+import Link from "next/link";
 import type { PublicEvent, PublicSession } from "./shared";
 import { formatDate, formatTime } from "./shared";
 import "./programme-section.css";
 
-/* Replace with a real photo of a past TEDxAwka audience. */
-const PROGRAMME_IMAGE = "/images/programme-audience.jpg";
-
 export function ProgrammeSection({
   event,
   sessions,
+  description,
+  standalone = false,
 }: {
   event: PublicEvent;
   sessions: PublicSession[];
+  description?: string;
+  standalone?: boolean;
 }) {
   return (
     <section
@@ -19,26 +21,11 @@ export function ProgrammeSection({
       aria-labelledby="programme-title"
     >
       <div className="programme-intro">
-        <figure className="programme-photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={PROGRAMME_IMAGE}
-            alt="Audience members watching a talk at a TEDx event"
-            loading="lazy"
-          />
-        </figure>
+        <div className="programme-photo" aria-hidden="true" />
         <div className="programme-copy">
-          <p className="programme-kicker">
-            More than a stage. A meeting of minds.
-          </p>
-          <p className="programme-lede">
-            Great ideas can emerge from anywhere, even here in Awka. Sometimes,
-            they begin with a question, a conversation, or a perspective that
-            challenges the way we see the world.
-          </p>
-          <a className="programme-button" href="#tickets">
-            Join For Free
-          </a>
+          <p className="programme-kicker">{event?.heroTitle || event?.name || "TEDxAwka"}</p>
+          <p className="programme-lede">{description || "Explore the published sessions for this event edition."}</p>
+          {!standalone ? <Link className="programme-button" href="/tickets">Explore tickets</Link> : null}
         </div>
       </div>
 
@@ -63,13 +50,12 @@ export function ProgrammeSection({
                 <div className="schedule-session">
                   <h3>{session.title}</h3>
                   {session.description ? <p>{session.description}</p> : null}
+                  {session.location ? <p>{session.location}</p> : null}
                 </div>
                 <div className="schedule-speaker">
-                  {session.speakerName ?? "Speaker to be announced"}
+                  {session.speakerName ?? session.type ?? "Speaker to be announced"}
                 </div>
-                <span className="schedule-arrow" aria-hidden="true">
-                  ↗
-                </span>
+                {session.endsAt ? <time className="schedule-end-time" dateTime={session.endsAt}>Until {formatTime(session.endsAt)}</time> : <span className="schedule-arrow" aria-hidden="true">↗</span>}
               </li>
             ))}
           </ol>

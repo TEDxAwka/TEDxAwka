@@ -2,10 +2,10 @@ import "server-only";
 import { Types } from "mongoose";
 import { z } from "zod";
 import { connectToDatabase } from "@/server/db/connection";
-import { writeAuditLog } from "@/server/services/audit";
 import { EventModel } from "@/server/db/models/event";
 import { SessionModel } from "@/server/db/models/session";
 import { SpeakerModel } from "@/server/db/models/speaker";
+import { writeAuditLog } from "@/server/services/audit";
 
 const id = z.string().regex(/^[a-f\d]{24}$/i);
 const inputSchema = z.object({ id: z.union([id, z.literal("")]), eventId: id, speakerId: z.union([id, z.literal("")]), title: z.string().trim().min(1).max(200), sessionType: z.string().trim().max(100), startsAt: z.string().min(1), endsAt: z.string(), location: z.string().trim().max(200), description: z.string().trim().max(2000), sortOrder: z.coerce.number().int().min(0).max(100_000), status: z.enum(["draft", "published"]) });

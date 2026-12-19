@@ -11,21 +11,22 @@ export function SiteHeader() {
           <span className="wordmark-place">Awka</span>
         </Link>
         <nav className="site-nav" aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#speakers">Speakers</a>
-          <a href="#programme">Programme</a>
-          <a href="#tickets">Tickets</a>
-          <a className="nav-contact-mobile" href="#contact">
+          <Link href="/about">About</Link>
+          <Link href="/#speakers">Speakers</Link>
+          <Link href="/programme">Programme</Link>
+          <Link href="/news">News</Link>
+          <Link href="/tickets">Tickets</Link>
+          <Link className="nav-contact-mobile" href="/contact">
             Contact
-          </a>
+          </Link>
         </nav>
         <div className="header-actions">
-          <a className="header-contact" href="#contact">
+          <Link className="header-contact" href="/contact">
             Contact
-          </a>
-          <a className="header-cta" href="#tickets">
+          </Link>
+          <Link className="header-cta" href="/tickets">
             Register
-          </a>
+          </Link>
         </div>
       </div>
     </header>

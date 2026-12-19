@@ -2,14 +2,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PublicHomeData } from "@/server/services/public-content";
 import { safeExternalUrl } from "./shared";
+import { NewsletterForm } from "@/components/public/newsletter-form";
 import "./site-footer.css";
 
 const QUICK_LINKS = [
-  { label: "About TEDxAwka", href: "#about" },
+  { label: "About TEDxAwka", href: "/about" },
   { label: "About TEDx", href: "https://www.ted.com/tedx", external: true },
-  { label: "Speakers", href: "#speakers" },
-  { label: "Programme", href: "#programme" },
-  { label: "Contact", href: "#contact" },
+  { label: "Speakers", href: "/#speakers" },
+  { label: "Programme", href: "/#programme" },
+  { label: "Tickets", href: "/tickets" },
+  { label: "News & Updates", href: "/news" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const ICONS: Record<string, ReactNode> = {
@@ -79,7 +82,7 @@ export function SiteFooter({ content }: { content: PublicHomeData }) {
     content.footerCopy || `@${new Date().getFullYear()} TEDxAwka`;
 
   return (
-    <footer className="site-footer" id="contact">
+    <footer className="site-footer" id="site-footer">
       <FooterArt />
 
       <Link className="footer-wordmark" href="/" aria-label="TEDxAwka home">
@@ -93,6 +96,11 @@ export function SiteFooter({ content }: { content: PublicHomeData }) {
           <p className="footer-tagline">
             The next conversation begins with you.
           </p>
+          <div className="footer-newsletter">
+            <h2>Stay in the loop</h2>
+            <p>Get TEDxAwka event updates by email.</p>
+            <NewsletterForm />
+          </div>
           {event && (event.email || event.phone) ? (
             <address className="footer-contact">
               <span>Contact Us</span>

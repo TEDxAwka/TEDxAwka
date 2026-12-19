@@ -12,6 +12,9 @@ const items = [
   ["Sponsors", "/admin/sponsors", "◇"],
   ["Tickets", "/admin/tickets", "▱"],
   ["Media Library", "/admin/media", "▣"],
+  ["Team", "/admin/team", "♙"],
+  ["FAQs", "/admin/faqs", "?"],
+  ["Inbox", "/admin/inbox", "✉"],
   ["Website Settings", "/admin/settings", "⚙"],
 ] as const;
 

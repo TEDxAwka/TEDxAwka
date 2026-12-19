@@ -8,20 +8,32 @@ import { SpeakerModel } from "@/server/db/models/speaker";
 import { TicketClickModel } from "@/server/db/models/ticket-click";
 import { TicketTypeModel } from "@/server/db/models/ticket-type";
 import { UserModel } from "@/server/db/models/user";
+import { ContactMessageModel } from "@/server/db/models/contact-message";
+import { NewsletterSubscriberModel } from "@/server/db/models/newsletter-subscriber";
+import { TeamMemberModel } from "@/server/db/models/team-member";
+import { FaqModel } from "@/server/db/models/faq";
+import { SponsorModel } from "@/server/db/models/sponsor";
+import { MediaModel } from "@/server/db/models/media";
 
 export type AdminDashboardData = {
-  metrics: { speakers: number; sessions: number; publishedUpdates: number; ticketClicks: number };
+  metrics: { speakers: number; sessions: number; publishedUpdates: number; ticketClicks: number; sponsors: number; media: number; teamMembers: number; faqs: number; unreadMessages: number; subscribers: number };
   upcomingEvent: { id: string; name: string; date: string; venue: string; address: string; heroTitle: string; status: string; registrationOpen: boolean } | null;
   recentActivity: Array<{ id: string; title: string; actor: string; createdAt: string; timeAgo: string }>;
 };
 
 export async function getAdminDashboardData(): Promise<AdminDashboardData> {
   await connectToDatabase();
-  const [speakers, sessions, publishedUpdates, ticketClicks, upcomingEvent, logs] = await Promise.all([
+  const [speakers, sessions, publishedUpdates, ticketClicks, sponsors, media, teamMembers, faqs, unreadMessages, subscribers, upcomingEvent, logs] = await Promise.all([
     SpeakerModel.countDocuments({ status: { $ne: "archived" } }),
     SessionModel.countDocuments({ status: { $ne: "archived" } }),
     PostModel.countDocuments({ status: "published" }),
     TicketClickModel.countDocuments(),
+    SponsorModel.countDocuments({ status: "published" }),
+    MediaModel.countDocuments({ status: { $ne: "archived" } }),
+    TeamMemberModel.countDocuments({ status: "published" }),
+    FaqModel.countDocuments({ status: "published" }),
+    ContactMessageModel.countDocuments({ status: "new" }),
+    NewsletterSubscriberModel.countDocuments({ $or: [{ unsubscribedAt: { $exists: false } }, { unsubscribedAt: null }] }),
     EventModel.findOne({ status: { $ne: "archived" } }).sort({ date: 1 }).lean(),
     AuditLogModel.find().sort({ createdAt: -1 }).limit(6).lean(),
   ]);
@@ -41,7 +53,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
   }));
 
   return {
-    metrics: { speakers, sessions, publishedUpdates, ticketClicks },
+    metrics: { speakers, sessions, publishedUpdates, ticketClicks, sponsors, media, teamMembers, faqs, unreadMessages, subscribers },
     upcomingEvent: upcomingEvent ? {
       id: upcomingEvent._id.toString(),
       name: upcomingEvent.name,
@@ -69,6 +81,27 @@ function isSecureUrl(value?: string): boolean {
 
 function activityTitle(action: string, entityType: string): string {
   const overrides: Record<string, string> = {
+    "team_member.created_draft": "New team member added",
+    "team_member.created_and_published": "Team member profile published",
+    "faq.created_and_published": "FAQ published",
+    "faq.updated_and_published": "FAQ updated",
+    "faq.saved_draft": "FAQ draft updated",
+    "faq.created_draft": "New FAQ draft created",
+    "team_member.saved_draft": "Team member draft updated",
+    "team_member.updated_and_published": "Team member profile updated",
+    "team_member.archived": "Team member archived",
+    "media.uploaded": "Media uploaded",
+    "media.updated_and_published": "Media details updated",
+    "media.saved_draft": "Media details saved as draft",
+    "sponsor.created_and_published": "Sponsor published",
+    "sponsor.updated_and_published": "Sponsor profile updated",
+    "post.created_and_published": "News article published",
+    "post.updated_and_published": "News article updated",
+    "session.created_and_published": "Programme session published",
+    "contact_message.marked_read": "Contact message marked as read",
+    "contact_message.marked_archived": "Contact message archived",
+    "newsletter_subscriber.unsubscribed": "Newsletter subscriber unsubscribed",
+    "newsletter_subscriber.restored": "Newsletter subscriber restored",
     "ticket.saved_draft": "Ticket details saved as draft",
     "ticket.created_draft": "New ticket type created",
     "ticket.updated_and_published": "Ticket type published",
