@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { PublicEvent } from "./shared";
+import { IntroVideoPlayer } from "./intro-video-player";
 import "./intro-section.css";
 
-/* Replace with your real photo, e.g. a crowd shot from a past TEDxAwka. */
-const INTRO_IMAGE = "/images/intro-event.jpg";
+const INTRO_VIDEO = "/videos/intro-video.mp4";
 const ABOUT_HREF = "/about";
 
 /* Underlines the last two words with a red hand-drawn wave. */
@@ -46,12 +46,7 @@ export function IntroSection({ event }: { event: PublicEvent }) {
         </div>
       </div>
       <figure className="intro-media">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={INTRO_IMAGE}
-          alt="A speaker on stage in front of a seated TEDx audience"
-          loading="lazy"
-        />
+        <IntroVideoPlayer src={INTRO_VIDEO} />
       </figure>
     </section>
   );
