@@ -33,7 +33,7 @@ function BridgeArt() {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }> | { error?: string };
+  searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
 
