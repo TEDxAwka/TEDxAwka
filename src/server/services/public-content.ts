@@ -95,9 +95,22 @@ export type PublicHomeData = {
   footerSocialLinks: Record<string, string>;
 };
 
+const emptyPublicHomeData: PublicHomeData = {
+  event: null,
+  speakers: [],
+  sessions: [],
+  tickets: [],
+  sponsors: [],
+  faqs: [],
+  team: [],
+  posts: [],
+  footerSocialLinks: {},
+};
+
 export const getPublicHomeData = unstable_cache(
   async (): Promise<PublicHomeData> => {
-    await connectToDatabase();
+    try {
+      await connectToDatabase();
     const eventDocument = await EventModel.findOne({ status: "published" })
       .sort({ sortOrder: 1, date: 1 })
       .lean();
@@ -241,6 +254,10 @@ export const getPublicHomeData = unstable_cache(
         ? (settings.data.socialLinks ?? {})
         : {},
     };
+    } catch (error) {
+      console.error("Public content could not be loaded from MongoDB.", error);
+      return emptyPublicHomeData;
+    }
   },
   ["public-home-content"],
   {
