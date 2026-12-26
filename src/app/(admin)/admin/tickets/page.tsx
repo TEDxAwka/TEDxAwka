@@ -27,7 +27,7 @@ export default async function TicketsAdminPage({ searchParams }: PageProps) {
           </div>
           <Link href="/admin/tickets?new=1">Add ticket type</Link>
         </section>
-        {query.saved ? <p className="ticket-notice" role="status">Ticket {query.saved === "published" ? "published" : "saved as draft"}.</p> : null}
+        {query.saved ? <p className="ticket-notice" role="status">Ticket {query.saved === "published" ? "published" : query.saved === "archived" ? "deleted and archived" : "saved as draft"}.</p> : null}
         {query.error ? <p className="ticket-error" role="alert">{query.error}</p> : null}
         {!data.events.length ? (
           <section className="ticket-empty"><h2>Create an event first</h2><p>Ticket types must belong to an event. Add an event before creating tickets.</p><Link href="/admin/events">Go to Events</Link></section>

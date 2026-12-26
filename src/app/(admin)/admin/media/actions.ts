@@ -18,7 +18,7 @@ export async function saveMediaAction(formData: FormData): Promise<void> {
     }, user.id);
     revalidateTag("public-media");
     revalidateTag("public-sponsors");
-    redirect("/admin/media?asset=" + id + "&saved=" + status);
+    redirect(status === "archived" ? "/admin/media?saved=archived" : "/admin/media?asset=" + id + "&saved=" + status);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     const message = error instanceof Error ? error.message : "Media details could not be saved.";

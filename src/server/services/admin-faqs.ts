@@ -4,7 +4,7 @@ import { connectToDatabase } from "@/server/db/connection";
 import { FaqModel } from "@/server/db/models/faq";
 import { writeAuditLog } from "@/server/services/audit";
 
-const inputSchema = z.object({ id: z.union([z.string().regex(/^[a-f\d]{24}$/i), z.literal("")]), question: z.string().trim().min(1).max(300), answer: z.string().trim().min(1).max(5000), sortOrder: z.coerce.number().int().min(0).max(100_000), status: z.enum(["draft", "published"]) });
+const inputSchema = z.object({ id: z.union([z.string().regex(/^[a-f\d]{24}$/i), z.literal("")]), question: z.string().trim().min(1).max(300), answer: z.string().trim().min(1).max(5000), sortOrder: z.coerce.number().int().min(0).max(100_000), status: z.enum(["draft", "published", "archived"]) });
 export type AdminFaq = { id: string; question: string; answer: string; status: "draft" | "published" | "archived"; sortOrder: number };
 
 export async function getAdminFaqs(): Promise<AdminFaq[]> {
@@ -21,6 +21,6 @@ export async function saveAdminFaq(raw: unknown, actorId: string): Promise<strin
   const update = { question: input.question, answer: input.answer, sortOrder: input.sortOrder, status: input.status };
   const saved = existing ? await FaqModel.findByIdAndUpdate(input.id, { $set: update }, { new: true, runValidators: true }).lean() : await FaqModel.create(update);
   if (!saved) throw new Error("The FAQ could not be saved.");
-  await writeAuditLog({ actorId, action: input.status === "published" ? (existing ? "faq.updated_and_published" : "faq.created_and_published") : (existing ? "faq.saved_draft" : "faq.created_draft"), entityType: "faq", entityId: saved._id.toString(), before: existing ? { question: existing.question, status: existing.status } : undefined, after: { question: saved.question, status: saved.status } });
+  await writeAuditLog({ actorId, action: input.status === "archived" ? "faq.archived" : input.status === "published" ? (existing ? "faq.updated_and_published" : "faq.created_and_published") : (existing ? "faq.saved_draft" : "faq.created_draft"), entityType: "faq", entityId: saved._id.toString(), before: existing ? { question: existing.question, status: existing.status } : undefined, after: { question: saved.question, status: saved.status } });
   return saved._id.toString();
 }

@@ -17,7 +17,7 @@ export default async function ProgrammeAdminPage({ searchParams }: { searchParam
   ];
   const records: CollectionRecord[] = data.sessions.map((session) => ({ id: session.id, status: session.status, values: { title: session.title, sessionType: session.sessionType, eventId: session.eventId, speakerId: session.speakerId, startsAt: session.startsAt, endsAt: session.endsAt, location: session.location, description: session.description, sortOrder: String(session.sortOrder) }, cells: [formatTime(session.startsAt), session.title, session.speakerName || "—", session.sessionType] }));
   return <main className="collection-page"><AdminPageHeading breadcrumb="CONTENT / PROGRAMME" title="Programme" /><div className="collection-page-content">
-    {query.saved ? <p className="collection-notice" role="status">Session {query.saved === "published" ? "published" : "saved as draft"}.</p> : null}{query.error ? <p className="collection-error" role="alert">{query.error}</p> : null}
+    {query.saved ? <p className="collection-notice" role="status">Session {query.saved === "published" ? "published" : query.saved === "archived" ? "deleted and archived" : "saved as draft"}.</p> : null}{query.error ? <p className="collection-error" role="alert">{query.error}</p> : null}
     <CollectionManager title="Programme" description="Build the event-day running order and assign speakers to sessions." createLabel="Add session" secondaryActionLabel="Export PDF" columns={["Time", "Session", "Speaker", "Type"]} fields={fields} records={records} selectedId={query.session} action={saveProgrammeAction} emptyLabel="No programme sessions yet." />
     <footer className="collection-page-footer">TEDxAwka content management</footer>
   </div></main>;

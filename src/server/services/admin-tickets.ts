@@ -18,7 +18,7 @@ const ticketInputSchema = z.object({
   checkoutUrl: z.union([z.literal(""), z.string().url().refine((value) => new URL(value).protocol === "https:", "Checkout URL must use HTTPS")]),
   salesStartAt: z.string(),
   salesEndAt: z.string(),
-  status: z.enum(["draft", "published"]),
+  status: z.enum(["draft", "published", "archived"]),
   sortOrder: z.coerce.number().int().min(0).max(100_000),
 });
 
@@ -44,7 +44,7 @@ export async function getAdminTicketData(): Promise<TicketAdminData> {
   await connectToDatabase();
   const [events, records] = await Promise.all([
     EventModel.find({ status: { $ne: "archived" } }).sort({ sortOrder: 1, date: 1 }).select({ name: 1 }).lean(),
-    TicketTypeModel.find({ status: { $ne: "archived" } }).sort({ sortOrder: 1, name: 1 }).lean(),
+    TicketTypeModel.find().sort({ sortOrder: 1, name: 1 }).lean(),
   ]);
   const eventNames = new Map(events.map((event) => [event._id.toString(), event.name]));
   const clickCounts = records.length
@@ -111,7 +111,7 @@ export async function saveAdminTicket(rawInput: unknown, actorId: string): Promi
 
   await writeAuditLog({
     actorId,
-    action: input.status === "published" ? (existing ? "ticket.updated_and_published" : "ticket.created_and_published") : (existing ? "ticket.saved_draft" : "ticket.created_draft"),
+    action: input.status === "archived" ? "ticket.archived" : input.status === "published" ? (existing ? "ticket.updated_and_published" : "ticket.created_and_published") : (existing ? "ticket.saved_draft" : "ticket.created_draft"),
     entityType: "tickettype",
     entityId: saved._id.toString(),
     before: existing ? auditSnapshot(existing) : undefined,

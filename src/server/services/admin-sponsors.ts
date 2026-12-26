@@ -8,7 +8,7 @@ import { MediaModel } from "@/server/db/models/media";
 import { SponsorModel } from "@/server/db/models/sponsor";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i);
-const inputSchema = z.object({ id: z.union([objectId, z.literal("")]), name: z.string().trim().min(1).max(180), tier: z.string().trim().max(120), eventId: z.union([objectId, z.literal("")]), logoMediaId: z.union([objectId, z.literal("")]), websiteUrl: z.union([z.literal(""), z.string().url()]), description: z.string().trim().max(2000), sortOrder: z.coerce.number().int().min(0).max(100_000), status: z.enum(["draft", "published"]) });
+const inputSchema = z.object({ id: z.union([objectId, z.literal("")]), name: z.string().trim().min(1).max(180), tier: z.string().trim().max(120), eventId: z.union([objectId, z.literal("")]), logoMediaId: z.union([objectId, z.literal("")]), websiteUrl: z.union([z.literal(""), z.string().url()]), description: z.string().trim().max(2000), sortOrder: z.coerce.number().int().min(0).max(100_000), status: z.enum(["draft", "published", "archived"]) });
 export type AdminSponsor = { id: string; name: string; tier: string; eventId: string; eventYear: string; logoMediaId: string; logoName: string; websiteUrl: string; description: string; status: "draft" | "published" | "archived"; sortOrder: number };
 export type SponsorAdminData = { sponsors: AdminSponsor[]; events: Array<{ id: string; name: string }>; media: Array<{ id: string; filename: string }> };
 
@@ -42,6 +42,6 @@ export async function saveAdminSponsor(raw: unknown, actorId: string): Promise<s
   const update = { name: input.name, tier: input.tier || undefined, eventId: input.eventId ? new Types.ObjectId(input.eventId) : undefined, logoMediaId: input.logoMediaId ? new Types.ObjectId(input.logoMediaId) : undefined, websiteUrl: input.websiteUrl || undefined, description: input.description || undefined, status: input.status, sortOrder: input.sortOrder };
   const saved = existing ? await SponsorModel.findByIdAndUpdate(input.id, { $set: update }, { new: true, runValidators: true }).lean() : await SponsorModel.create(update);
   if (!saved) throw new Error("The sponsor could not be saved.");
-  await writeAuditLog({ actorId, action: input.status === "published" ? (existing ? "sponsor.updated_and_published" : "sponsor.created_and_published") : (existing ? "sponsor.saved_draft" : "sponsor.created_draft"), entityType: "sponsor", entityId: saved._id.toString(), before: existing ? { name: existing.name, status: existing.status } : undefined, after: { name: saved.name, status: saved.status } });
+  await writeAuditLog({ actorId, action: input.status === "archived" ? "sponsor.archived" : input.status === "published" ? (existing ? "sponsor.updated_and_published" : "sponsor.created_and_published") : (existing ? "sponsor.saved_draft" : "sponsor.created_draft"), entityType: "sponsor", entityId: saved._id.toString(), before: existing ? { name: existing.name, status: existing.status } : undefined, after: { name: saved.name, status: saved.status } });
   return saved._id.toString();
 }

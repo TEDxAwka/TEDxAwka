@@ -18,7 +18,7 @@ export default async function EventsAdminPage({ searchParams }: PageProps) {
       </header>
       <div className="event-workspace">
         <section className="event-banner"><div><p>TEDxAWKA / MANAGEMENT</p><h2>Events</h2><span>Manage yearly editions, event dates, venues, themes and public event details.</span></div><Link href="/admin/events?new=1">Create event</Link></section>
-        {query.saved ? <p className="event-notice" role="status">Event {query.saved === "published" ? "published" : "saved as draft"}.</p> : null}
+        {query.saved ? <p className="event-notice" role="status">Event {query.saved === "published" ? "published" : query.saved === "archived" ? "deleted and archived" : "saved as draft"}.</p> : null}
         {query.error ? <p className="event-error" role="alert">{query.error}</p> : null}
         <EventManager events={events} selected={selected} creating={query.new === "1" || !selected} />
         <footer className="event-page-footer">TEDxAwka content management</footer>

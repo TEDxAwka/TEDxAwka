@@ -15,7 +15,7 @@ export type AdminMedia = { id: string; filename: string; mimeType: string; sizeB
 
 export async function getAdminMedia(): Promise<AdminMedia[]> {
   await connectToDatabase();
-  const [media, events] = await Promise.all([MediaModel.find({ status: { $ne: "archived" } }).sort({ createdAt: -1 }).lean(), EventModel.find({ status: { $ne: "archived" } }).select({ date: 1 }).lean()]);
+  const [media, events] = await Promise.all([MediaModel.find().sort({ createdAt: -1 }).lean(), EventModel.find({ status: { $ne: "archived" } }).select({ date: 1 }).lean()]);
   const eventYears = new Map(events.map((event) => [event._id.toString(), String(event.date.getFullYear())]));
   const uploaderIds = [...new Set(media.flatMap((item) => item.uploadedBy ? [item.uploadedBy.toString()] : []))].map((id) => new Types.ObjectId(id));
   const users = uploaderIds.length ? await UserModel.find({ _id: { $in: uploaderIds } }).select({ name: 1 }).lean() : [];
