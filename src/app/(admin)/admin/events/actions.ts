@@ -7,12 +7,13 @@ import { saveAdminEvent } from "@/server/services/admin-events";
 
 export async function saveEventAction(formData: FormData): Promise<never> {
   const user = await requireRole("admin", "editor");
-  const status = formData.get("actionStatus") === "published" ? "published" : "draft";
+  const statusValue = formData.get("actionStatus");
+  const status = statusValue === "published" || statusValue === "archived" ? statusValue : "draft";
   try {
     const id = await saveAdminEvent({ ...Object.fromEntries(formData.entries()), status }, user.id);
     revalidateTag("public-event");
     revalidateTag("public-tickets");
-    redirect(`/admin/events?event=${id}&saved=${status}`);
+    redirect(status === "archived" ? "/admin/events?saved=archived" : `/admin/events?event=${id}&saved=${status}`);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     const message = error instanceof Error ? error.message : "Unable to save event.";

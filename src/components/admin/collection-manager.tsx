@@ -6,7 +6,7 @@ import { ListEditorShell } from "@/components/admin/list-editor-shell";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
 export type CollectionStatus = "draft" | "published" | "archived";
-export type CollectionField = { name: string; label: string; type?: "text" | "url" | "email" | "number" | "date" | "datetime-local" | "textarea" | "richtext" | "select"; required?: boolean; placeholder?: string; rows?: number; options?: Array<{ value: string; label: string }> };
+export type CollectionField = { name: string; label: string; type?: "text" | "url" | "email" | "number" | "date" | "datetime-local" | "textarea" | "richtext" | "select"; required?: boolean; placeholder?: string; rows?: number; options?: Array<{ value: string; label: string }>; mediaOptions?: Array<{ value: string; label: string }> };
 export type CollectionRecord = { id: string; status: CollectionStatus; values: Record<string, string>; cells: string[] };
 type ServerAction = (formData: FormData) => void | Promise<void>;
 
@@ -37,7 +37,7 @@ export function CollectionManager({
   serverPreview?: boolean;
   emptyLabel?: string;
 }) {
-  const [filter, setFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT">("ALL");
+  const [filter, setFilter] = useState<"ALL" | "PUBLISHED" | "DRAFT" | "ARCHIVED">("ALL");
   const [search, setSearch] = useState("");
   const [selectedRecordId, setSelectedRecordId] = useState(selectedId ?? "");
   const [preview, setPreview] = useState(false);
@@ -46,7 +46,9 @@ export function CollectionManager({
   const [previewError, setPreviewError] = useState("");
   const selected = records.find((record) => record.id === selectedRecordId);
   const filtered = useMemo(() => records.filter((record) => {
-    const matchesStatus = filter === "ALL" || record.status.toUpperCase() === filter;
+    const matchesStatus = filter === "ALL"
+      ? record.status !== "archived"
+      : record.status.toUpperCase() === filter;
     return matchesStatus && Object.values(record.values).join(" ").toLowerCase().includes(search.toLowerCase());
   }), [records, filter, search]);
 
@@ -78,7 +80,7 @@ export function CollectionManager({
   }
 
   const filterControls = <div className="collection-filter-row">
-    {(["ALL", "PUBLISHED", "DRAFT"] as const).map((value) => <button key={value} type="button" className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{value}</button>)}
+    {(["ALL", "PUBLISHED", "DRAFT", "ARCHIVED"] as const).map((value) => <button key={value} type="button" className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{value}</button>)}
     <label><span className="sr-only">Search records</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search and filter records" /></label>
   </div>;
 
@@ -104,17 +106,27 @@ export function CollectionManager({
     <form action={action} key={selected?.id ?? "new"}>
       <input type="hidden" name="id" value={selected?.id ?? ""} />
       <input type="hidden" name="sortOrder" value={selected?.values.sortOrder ?? String(records.length)} />
+      <input type="hidden" name="actionStatus" value={previewValues.actionStatus ?? "draft"} />
       {fields.map((field) => <label className="collection-field" key={field.name}>
         <span>{field.label}{field.required ? <b aria-hidden="true"> *</b> : null}</span>
         {field.type === "textarea" ? <textarea name={field.name} rows={field.rows ?? 4} defaultValue={selected?.values[field.name] ?? ""} placeholder={field.placeholder} required={field.required} />
           : field.type === "richtext" ? <RichTextEditor name={field.name} initialJson={selected?.values[field.name] ?? ""} />
           : field.type === "select" ? <select name={field.name} defaultValue={selected?.values[field.name] ?? ""} required={field.required}><option value="">Select…</option>{field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+            : field.mediaOptions ? <><input name={field.name} type="text" defaultValue={selected?.values[field.name] ?? ""} placeholder="https://… or choose an uploaded image below" /><select aria-label={`Choose ${field.label}`} value={previewValues[`media:${field.name}`] ?? ""} onChange={(event) => { const input = event.currentTarget.form?.elements.namedItem(field.name); if (input instanceof HTMLInputElement) input.value = event.target.value; setPreviewValues((current) => ({ ...current, [`media:${field.name}`]: event.target.value })); }}><option value="">Choose uploaded image…</option>{field.mediaOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></>
             : <input name={field.name} type={field.type ?? "text"} defaultValue={selected?.values[field.name] ?? ""} placeholder={field.placeholder} required={field.required} />}
       </label>)}
       <div className="collection-editor-actions">
-        <button className="collection-button-secondary" type="submit" name="actionStatus" value="draft">Save draft</button>
+        <button className="collection-button-secondary" type="submit" onClick={(event) => { const status = event.currentTarget.form?.elements.namedItem("actionStatus"); if (status instanceof HTMLInputElement) status.value = "draft"; }}>Save draft</button>
         <button className="collection-button-secondary" type="button" onClick={(event) => openPreview(event.currentTarget.form)}>Preview</button>
-        <button className="collection-button-primary" type="submit" name="actionStatus" value="published">Publish</button>
+        <button className="collection-button-primary" type="submit" onClick={(event) => { const status = event.currentTarget.form?.elements.namedItem("actionStatus"); if (status instanceof HTMLInputElement) status.value = "published"; }}>Publish</button>
+        {selected ? <button className="collection-button-danger" type="submit" onClick={(event) => {
+          if (!window.confirm(`Archive “${selected.values.name || selected.values.title || selected.values.question || selected.values.filename || title}”? It will disappear from the public site and can be restored from Archived records.`)) {
+            event.preventDefault();
+            return;
+          }
+          const status = event.currentTarget.form?.elements.namedItem("actionStatus");
+          if (status instanceof HTMLInputElement) status.value = "archived";
+        }}>Delete</button> : null}
       </div>
     </form>
   </>;

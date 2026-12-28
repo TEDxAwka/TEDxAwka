@@ -8,7 +8,7 @@ import { UserModel } from "@/server/db/models/user";
 import { sanitizePostContent } from "@/lib/sanitize-post";
 
 const idSchema = z.string().regex(/^[a-f\d]{24}$/i);
-const inputSchema = z.object({ id: z.union([idSchema, z.literal("")]), title: z.string().trim().min(1).max(220), slug: z.string().trim().min(1).max(220).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), category: z.string().trim().max(120), excerpt: z.string().trim().max(500), coverImageUrl: z.union([z.literal(""), z.string().url()]), bodyJson: z.string().max(200_000), sortOrder: z.coerce.number().int().min(0).max(100_000), status: z.enum(["draft", "published"]) });
+const inputSchema = z.object({ id: z.union([idSchema, z.literal("")]), title: z.string().trim().min(1).max(220), slug: z.string().trim().min(1).max(220).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), category: z.string().trim().max(120), excerpt: z.string().trim().max(500), coverImageUrl: z.union([z.literal(""), z.string().url()]), bodyJson: z.string().max(200_000), sortOrder: z.coerce.number().int().min(0).max(100_000), status: z.enum(["draft", "published", "archived"]) });
 
 export type AdminPost = { id: string; title: string; slug: string; category: string; excerpt: string; coverImageUrl: string; author: string; updatedAt: string; bodyJson: string; status: "draft" | "published" | "archived"; sortOrder: number };
 
@@ -31,7 +31,7 @@ export async function saveAdminPost(raw: unknown, actorId: string): Promise<stri
   const update = { authorId: new Types.ObjectId(actorId), title: input.title, slug: input.slug.toLowerCase(), category: input.category || undefined, excerpt: input.excerpt || undefined, coverImageUrl: input.coverImageUrl || undefined, bodyJson: sanitized.json, bodyHtml: sanitized.html, publishedAt: input.status === "published" ? existing?.publishedAt ?? new Date() : existing?.publishedAt, status: input.status, sortOrder: input.sortOrder };
   const saved = existing ? await PostModel.findByIdAndUpdate(input.id, { $set: update }, { new: true, runValidators: true }).lean() : await PostModel.create(update);
   if (!saved) throw new Error("The article could not be saved.");
-  await writeAuditLog({ actorId, action: input.status === "published" ? (existing ? "post.updated_and_published" : "post.created_and_published") : (existing ? "post.saved_draft" : "post.created_draft"), entityType: "post", entityId: saved._id.toString(), before: existing ? { title: existing.title, slug: existing.slug, status: existing.status } : undefined, after: { title: saved.title, slug: saved.slug, status: saved.status } });
+  await writeAuditLog({ actorId, action: input.status === "archived" ? "post.archived" : input.status === "published" ? (existing ? "post.updated_and_published" : "post.created_and_published") : (existing ? "post.saved_draft" : "post.created_draft"), entityType: "post", entityId: saved._id.toString(), before: existing ? { title: existing.title, slug: existing.slug, status: existing.status } : undefined, after: { title: saved.title, slug: saved.slug, status: saved.status } });
   return saved._id.toString();
 }
 

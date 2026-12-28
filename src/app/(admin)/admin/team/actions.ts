@@ -7,11 +7,12 @@ import { saveAdminTeamMember } from "@/server/services/admin-team";
 
 export async function saveTeamMemberAction(formData: FormData): Promise<never> {
   const user = await requireRole("admin", "editor");
-  const status = formData.get("actionStatus") === "published" ? "published" : "draft";
+  const statusValue = formData.get("actionStatus");
+  const status = statusValue === "published" || statusValue === "archived" ? statusValue : "draft";
   try {
     const id = await saveAdminTeamMember({ ...Object.fromEntries(formData.entries()), status }, user.id);
     revalidateTag("public-team");
-    redirect(`/admin/team?member=${id}&saved=${status}`);
+    redirect(status === "archived" ? "/admin/team?saved=archived" : `/admin/team?member=${id}&saved=${status}`);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     redirect(`/admin/team?error=${encodeURIComponent(error instanceof Error ? error.message : "Unable to save team member.")}`);

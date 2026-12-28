@@ -114,6 +114,9 @@ export const getPublicHomeData = unstable_cache(
     const eventDocument = await EventModel.findOne({ status: "published" })
       .sort({ sortOrder: 1, date: 1 })
       .lean();
+    const relatedEventIds = eventDocument
+      ? [eventDocument._id]
+      : await EventModel.find({ status: { $ne: "archived" } }).distinct("_id");
     const [speakerDocuments, faqDocuments, teamDocuments, settingDocument, sponsorDocuments, mediaDocuments, postDocuments] = await Promise.all(
       [
         SpeakerModel.find({ status: "published" })
@@ -122,21 +125,70 @@ export const getPublicHomeData = unstable_cache(
         FaqModel.find({ status: "published" }).sort({ sortOrder: 1 }).lean(),
         TeamMemberModel.find({ status: "published" }).sort({ sortOrder: 1, name: 1 }).lean(),
         SettingModel.findOne({ key: "site-content" }).lean(),
-        eventDocument
-          ? SponsorModel.find({ status: "published", $or: [{ eventId: { $exists: false } }, { eventId: null }, { eventId: eventDocument._id }] }).sort({ sortOrder: 1, name: 1 }).lean()
-          : SponsorModel.find({ status: "published", $or: [{ eventId: { $exists: false } }, { eventId: null }] }).sort({ sortOrder: 1, name: 1 }).lean(),
+        SponsorModel.find({
+          status: "published",
+          $or: [
+            { eventId: { $exists: false } },
+            { eventId: null },
+            { eventId: { $in: relatedEventIds } },
+          ],
+        })
+          .sort({ sortOrder: 1, name: 1 })
+          .lean(),
         MediaModel.find({ status: "published" }).select({ storageKey: 1 }).lean(),
         PostModel.find({ status: "published" }).sort({ publishedAt: -1, sortOrder: 1 }).lean(),
       ],
     );
+    const speakerDtos = speakerDocuments.map((speaker) => ({
+      id: speaker._id.toString(),
+      name: speaker.name,
+      title: speaker.title,
+      bio: speaker.bio,
+      photoUrl: speaker.photoUrl,
+    }));
+    const speakerNames = new Map(
+      speakerDtos.map((speaker) => [speaker.id, speaker.name]),
+    );
+    const sessionDocuments = await SessionModel.find({
+      status: "published",
+      eventId: { $in: relatedEventIds },
+    })
+      .sort({ sortOrder: 1, startsAt: 1 })
+      .lean();
+    const ticketDocuments = await TicketTypeModel.find({
+      status: "published",
+      eventId: { $in: relatedEventIds },
+    })
+      .sort({ sortOrder: 1 })
+      .lean();
+    const now = Date.now();
+    const settings = siteSettingsSchema.safeParse(settingDocument?.value);
 
     if (!eventDocument) {
-      const settings = siteSettingsSchema.safeParse(settingDocument?.value);
       return {
         event: null,
-        speakers: [],
-        sessions: [],
-        tickets: [],
+        speakers: speakerDtos,
+        sessions: sessionDocuments.map((session) => ({
+          id: session._id.toString(),
+          title: session.title,
+          type: session.sessionType,
+          description: session.description,
+          startsAt: session.startsAt.toISOString(),
+          endsAt: session.endsAt?.toISOString(),
+          location: session.location,
+          speakerName: session.speakerId
+            ? speakerNames.get(session.speakerId.toString())
+            : undefined,
+        })),
+        tickets: ticketDocuments.map((ticket) => ({
+          id: ticket._id.toString(),
+          name: ticket.name,
+          description: ticket.description,
+          benefits: ticket.benefits,
+          priceKobo: ticket.priceKobo,
+          isOpen: false,
+          hasCheckoutUrl: false,
+        })),
         sponsors: sponsorDocuments.map((sponsor) => ({ id: sponsor._id.toString(), name: sponsor.name, tier: sponsor.tier, websiteUrl: sponsor.websiteUrl, logoUrl: sponsor.logoMediaId && mediaDocuments.some((media) => media._id.toString() === sponsor.logoMediaId?.toString()) ? "/api/media/" + sponsor.logoMediaId.toString() + "/file" : undefined })),
         faqs: faqDocuments.map((faq) => ({
           id: faq._id.toString(),
@@ -163,29 +215,7 @@ export const getPublicHomeData = unstable_cache(
     }
 
     const eventId = eventDocument._id;
-    const [sessionDocuments, ticketDocuments] =
-      await Promise.all([
-        SessionModel.find({ eventId, status: "published" })
-          .sort({ sortOrder: 1, startsAt: 1 })
-          .lean(),
-        TicketTypeModel.find({ eventId, status: "published" })
-          .sort({ sortOrder: 1 })
-          .lean(),
-      ]);
     const mediaIds = new Set(mediaDocuments.map((media) => media._id.toString()));
-
-    const speakerDtos = speakerDocuments.map((speaker) => ({
-      id: speaker._id.toString(),
-      name: speaker.name,
-      title: speaker.title,
-      bio: speaker.bio,
-      photoUrl: speaker.photoUrl,
-    }));
-    const speakerNames = new Map(
-      speakerDtos.map((speaker) => [speaker.id, speaker.name]),
-    );
-    const now = Date.now();
-    const settings = siteSettingsSchema.safeParse(settingDocument?.value);
 
     return {
       event: {

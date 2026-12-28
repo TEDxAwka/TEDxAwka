@@ -15,7 +15,7 @@ export default async function SponsorsAdminPage({ searchParams }: { searchParams
   ];
   const records: CollectionRecord[] = data.sponsors.map((sponsor) => ({ id: sponsor.id, status: sponsor.status, values: { name: sponsor.name, tier: sponsor.tier, eventId: sponsor.eventId, logoMediaId: sponsor.logoMediaId, websiteUrl: sponsor.websiteUrl, description: sponsor.description, sortOrder: String(sponsor.sortOrder) }, cells: [sponsor.name, sponsor.tier || "—", sponsor.logoName, sponsor.eventYear] }));
   return <main className="collection-page"><AdminPageHeading breadcrumb="CONTENT / SPONSORS" title="Sponsors" /><div className="collection-page-content">
-    {query.saved ? <p className="collection-notice" role="status">Sponsor {query.saved === "published" ? "published" : "saved as draft"}.</p> : null}{query.error ? <p className="collection-error" role="alert">{query.error}</p> : null}
+    {query.saved ? <p className="collection-notice" role="status">Sponsor {query.saved === "published" ? "published" : query.saved === "archived" ? "deleted and archived" : "saved as draft"}.</p> : null}{query.error ? <p className="collection-error" role="alert">{query.error}</p> : null}
     <CollectionManager title="Sponsors" description="Manage sponsor profiles, tiers, logos and event visibility." createLabel="Add sponsor" columns={["Organisation", "Tier", "Logo", "Edition"]} fields={fields} records={records} selectedId={query.sponsor} action={saveSponsorAction} emptyLabel="No sponsor records yet." />
     <footer className="collection-page-footer">TEDxAwka content management</footer>
   </div></main>;

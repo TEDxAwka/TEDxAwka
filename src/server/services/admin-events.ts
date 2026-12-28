@@ -18,7 +18,7 @@ const eventInputSchema = z.object({
   heroSubtitle: z.string().trim().max(500),
   description: z.string().trim().max(5000),
   socialLinks: z.string().max(2000),
-  status: z.enum(["draft", "published"]),
+  status: z.enum(["draft", "published", "archived"]),
   sortOrder: z.coerce.number().int().min(0).max(100_000),
 });
 
@@ -96,7 +96,7 @@ export async function saveAdminEvent(rawInput: unknown, actorId: string): Promis
   if (!saved) throw new Error("The event could not be saved.");
   await writeAuditLog({
     actorId,
-    action: input.status === "published" ? (existing ? "event.updated_and_published" : "event.created_and_published") : (existing ? "event.saved_draft" : "event.created_draft"),
+    action: input.status === "archived" ? "event.archived" : input.status === "published" ? (existing ? "event.updated_and_published" : "event.created_and_published") : (existing ? "event.saved_draft" : "event.created_draft"),
     entityType: "event",
     entityId: saved._id.toString(),
     before: existing ? { name: existing.name, slug: existing.slug, date: existing.date, status: existing.status } : undefined,

@@ -68,6 +68,7 @@
 .collection-editor-actions button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; }
 .collection-button-secondary { background: #f1f1f1; color: #555; }
 .collection-button-primary { background: #171717; color: white; }
+.collection-button-danger { background: #fff0ef; color: #c82017; }
 .collection-preview-backdrop { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 20px; background: #0008; }
 .collection-preview { position: relative; width: min(100%, 500px); max-height: 85vh; overflow: auto; padding: 30px; border-radius: 18px; background: white; box-shadow: 0 20px 70px #0004; }
 .collection-preview > p:first-of-type { color: #e62b1e; font-size: 10px; font-weight: 700; letter-spacing: .8px; }
